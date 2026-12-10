@@ -1,3 +1,7 @@
+//! # mai_rs
+//!
+//! `mai_rs` is a library for the MinAccessInterval type.
+
 use std::time::{Duration, Instant};
 
 mod error;
