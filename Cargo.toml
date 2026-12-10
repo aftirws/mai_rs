@@ -4,5 +4,6 @@ version = "0.1.0"
 edition = "2024"
 description = "A wrapper-type library for limiting mutable data access to beyond a time interval."
 license = "BSD-3-Clause"
+repository = "https://github.com/aftirws/mai_rs"
 
 [dependencies]
