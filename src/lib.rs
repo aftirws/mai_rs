@@ -25,7 +25,10 @@ impl<T> MinAccessInterval<T> {
 
     pub fn try_get_mut(&mut self) -> Result<&mut T, Error> {
         if self.last_access.elapsed() < self.access_interval {
-            return Err(Error::new(self.access_interval, self.last_access.elapsed()));
+            return Err(Error::new(
+                self.access_interval,
+                self.last_access.elapsed(),
+            ));
         }
 
         self.last_access = Instant::now();
