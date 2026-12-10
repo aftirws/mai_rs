@@ -3,6 +3,21 @@ use std::time::{Duration, Instant};
 mod error;
 pub use error::Error;
 
+/// A wrapper around `T` with no trait bounds.
+/// Attempting mutable access (`try_get_mut()`) will result in an `Err`.
+///
+/// # Examples
+///
+/// ```
+/// use std::time::Duration;
+/// use mai_rs::MinAccessInterval;
+///
+/// let mut item = MinAccessInterval::new(420, Duration::from_secs(3));
+/// assert!(item.try_get_mut().is_err());
+///
+/// std::thread::sleep(Duration::from_millis(3100));
+/// assert!(item.try_get_mut().is_ok());
+/// ```
 #[derive(Debug, Clone, Copy)]
 pub struct MinAccessInterval<T> {
     access_interval: Duration,
@@ -11,6 +26,7 @@ pub struct MinAccessInterval<T> {
 }
 
 impl<T> MinAccessInterval<T> {
+    /// Creates a new wrapper with the provided data.
     pub fn new(data: T, access_interval: Duration) -> Self {
         Self {
             access_interval,
@@ -19,10 +35,16 @@ impl<T> MinAccessInterval<T> {
         }
     }
 
+    /// Returns a shared reference to the wrapped value.
     pub fn get(&self) -> &T {
         &self.data
     }
 
+    /// Returns a mutable reference to the wrapped value, if the interval rule has been met.
+    ///
+    /// # Errors
+    ///
+    /// Returns an error if the time elapsed since last mutable access is less than the set access interval.
     pub fn try_get_mut(&mut self) -> Result<&mut T, Error> {
         if self.last_access.elapsed() < self.access_interval {
             return Err(Error::new(

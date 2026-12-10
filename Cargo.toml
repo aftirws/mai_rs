@@ -1,5 +1,5 @@
 [package]
-name = "mai-rs"
+name = "mai_rs"
 version = "0.1.0"
 edition = "2024"
 description = "A wrapper-type library for limiting mutable data access to beyond a time interval."
