@@ -51,9 +51,37 @@ impl Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(
             f,
-            "the access interval has not yet elapsed; interval: {:.2}, elapsed: {:.2}",
+            "the access interval has not elapsed yet (interval: {:.2}s, elapsed: {:.2}s)",
             self.interval.as_secs_f32(),
             self.elapsed.as_secs_f32()
         )
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::thread::sleep;
+
+    #[test]
+    fn interval_elapsed() {
+        let dur = Duration::from_secs(3);
+
+        let mut item = MinAccessInterval::new((), dur);
+        sleep(dur + Duration::from_millis(100));
+
+        assert!(item.try_get_mut().is_ok())
+    }
+
+    #[test]
+    fn interval_not_elapsed() {
+        let dur = Duration::from_secs(3);
+
+        let mut item = MinAccessInterval::new((), dur);
+
+        match item.try_get_mut() {
+            Err(e) => eprintln!("{e}"),
+            Ok(_) => panic!("expected an error, the interval has not elapsed"),
+        }
     }
 }
