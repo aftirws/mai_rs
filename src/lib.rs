@@ -1,6 +1,6 @@
 //! # mai_rs
 //!
-//! `mai_rs` is a library for the MinAccessInterval type.
+//! `mai_rs` is a library for the `MinAccessInterval` type.
 
 use std::time::{Duration, Instant};
 
@@ -8,7 +8,7 @@ mod error;
 pub use error::Error;
 
 /// A wrapper around `T` with no trait bounds.
-/// Attempting mutable access (`try_get_mut()`) will result in an `Err`.
+/// Prevents mutable access to the wrapped data if the set time interval has not elapsed.
 ///
 /// # Examples
 ///
@@ -16,7 +16,7 @@ pub use error::Error;
 /// use std::time::Duration;
 /// use mai_rs::MinAccessInterval;
 ///
-/// let mut item = MinAccessInterval::new(420, Duration::from_secs(3));
+/// let mut item = MinAccessInterval::new((), Duration::from_secs(3));
 /// assert!(item.try_get_mut().is_err());
 ///
 /// std::thread::sleep(Duration::from_millis(3100));
@@ -30,7 +30,7 @@ pub struct MinAccessInterval<T> {
 }
 
 impl<T> MinAccessInterval<T> {
-    /// Creates a new wrapper with the provided data.
+    /// Creates a new wrapper with the provided `T` data and `Duration` interval.
     pub fn new(data: T, access_interval: Duration) -> Self {
         Self {
             access_interval,
@@ -44,11 +44,11 @@ impl<T> MinAccessInterval<T> {
         &self.data
     }
 
-    /// Returns a mutable reference to the wrapped value, if the interval rule has been met.
+    /// Returns a mutable reference to the wrapped value, if the interval has elapsed met.
     ///
     /// # Errors
     ///
-    /// Returns an error if the time elapsed since last mutable access is less than the set access interval.
+    /// Returns an `Err` if the time elapsed since last mutable access is less than the set access interval.
     pub fn try_get_mut(&mut self) -> Result<&mut T, Error> {
         if self.last_access.elapsed() < self.access_interval {
             return Err(Error::new(

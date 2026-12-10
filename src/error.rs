@@ -1,5 +1,6 @@
 use std::{fmt::Display, time::Duration};
 
+/// A single-variant error type.
 #[derive(Debug)]
 pub struct Error {
     interval: Duration,
